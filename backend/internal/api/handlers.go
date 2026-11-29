@@ -7,16 +7,24 @@ import (
 	"strings"
 	"time"
 
+	"github.com/syedfurqan01/MailMesh/backend/internal/crypto"
 	"github.com/syedfurqan01/MailMesh/backend/internal/middleware"
 	"github.com/syedfurqan01/MailMesh/backend/internal/models"
+	"github.com/syedfurqan01/MailMesh/backend/internal/oauth"
+	"github.com/syedfurqan01/MailMesh/backend/internal/providers"
 	"github.com/syedfurqan01/MailMesh/backend/internal/repository"
 )
 
 type Handler struct {
-	Repo    *repository.Repository
-	Version string
-	Ready   func(r *http.Request) error
-	Started time.Time
+	Repo         *repository.Repository
+	Version      string
+	Ready        func(r *http.Request) error
+	Started      time.Time
+	OAuth        *oauth.Config
+	Cipher       *crypto.TokenCipher
+	Gmail        *providers.GmailClient
+	Outlook      *providers.OutlookClient
+	PublicAppURL string
 }
 
 func (h *Handler) Health(w http.ResponseWriter, r *http.Request) {

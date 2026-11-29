@@ -31,7 +31,20 @@ func TestLoadSuccess(t *testing.T) {
 	}
 }
 
+func TestProductionRequiresEncryptionKey(t *testing.T) {
+	t.Setenv("DATABASE_URL", "postgres://u:p@localhost:5432/db?sslmode=disable")
+	t.Setenv("APP_ENV", "production")
+	t.Setenv("DEV_API_TOKEN", "")
+	t.Setenv("TOKEN_ENCRYPTION_KEY", "")
+	_, err := Load()
+	if err == nil {
+		t.Fatal("expected missing encryption key error")
+	}
+}
+
 func TestProductionRejectsDevToken(t *testing.T) {
+	t.Setenv("TOKEN_ENCRYPTION_KEY", "MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY=") // 32 bytes b64
+
 	t.Setenv("DATABASE_URL", "postgres://u:p@localhost:5432/db?sslmode=disable")
 	t.Setenv("APP_ENV", "production")
 	t.Setenv("DEV_API_TOKEN", "should-fail")

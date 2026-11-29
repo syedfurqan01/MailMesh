@@ -185,3 +185,154 @@ func (r *Repository) CreateSession(ctx context.Context, userID uuid.UUID, plaint
 		ExpiresAt: exp, CreatedAt: now,
 	}, nil
 }
+
+// --- Phase 3 OAuth / accounts ---
+
+type OAuthState struct {
+	State          string
+	Provider       string
+	Purpose        string
+	UserID         *uuid.UUID
+	CodeVerifier   string
+	RedirectURI    string
+	ClientRedirect string
+	ExpiresAt      time.Time
+}
+
+func (r *Repository) SaveOAuthState(ctx context.Context, s OAuthState) error {
+	_, err := r.pool.Exec(ctx, `
+		INSERT INTO oauth_states (state, provider, purpose, user_id, code_verifier, redirect_uri, client_redirect, expires_at)
+		VALUES ($1,$2,$3,$4,$5,$6,$7,$8)`,
+		s.State, s.Provider, s.Purpose, s.UserID, s.CodeVerifier, s.RedirectURI, s.ClientRedirect, s.ExpiresAt)
+	return err
+}
+
+func (r *Repository) ConsumeOAuthState(ctx context.Context, state string) (*OAuthState, error) {
+	tx, err := r.pool.Begin(ctx)
+	if err != nil {
+		return nil, err
+	}
+	defer func() { _ = tx.Rollback(ctx) }()
+	row := tx.QueryRow(ctx, `
+		SELECT state, provider, purpose, user_id, code_verifier, redirect_uri, client_redirect, expires_at
+		FROM oauth_states WHERE state=$1 FOR UPDATE`, state)
+	var s OAuthState
+	if err := row.Scan(&s.State, &s.Provider, &s.Purpose, &s.UserID, &s.CodeVerifier, &s.RedirectURI, &s.ClientRedirect, &s.ExpiresAt); err != nil {
+		if errors.Is(err, pgx.ErrNoRows) {
+			return nil, ErrNotFound
+		}
+		return nil, err
+	}
+	if _, err := tx.Exec(ctx, `DELETE FROM oauth_states WHERE state=$1`, state); err != nil {
+		return nil, err
+	}
+	if err := tx.Commit(ctx); err != nil {
+		return nil, err
+	}
+	if time.Now().After(s.ExpiresAt) {
+		return nil, fmt.Errorf("oauth state expired")
+	}
+	return &s, nil
+}
+
+func (r *Repository) UpsertIdentity(ctx context.Context, userID uuid.UUID, provider, subject, email string) error {
+	_, err := r.pool.Exec(ctx, `
+		INSERT INTO user_identities (id, user_id, provider, subject, email)
+		VALUES ($1,$2,$3,$4,$5)
+		ON CONFLICT (provider, subject) DO UPDATE SET email=EXCLUDED.email`,
+		uuid.New(), userID, provider, subject, email)
+	return err
+}
+
+func (r *Repository) FindUserIDByIdentity(ctx context.Context, provider, subject string) (uuid.UUID, error) {
+	var id uuid.UUID
+	err := r.pool.QueryRow(ctx, `SELECT user_id FROM user_identities WHERE provider=$1 AND subject=$2`, provider, subject).Scan(&id)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return uuid.Nil, ErrNotFound
+	}
+	return id, err
+}
+
+type AccountCredentials struct {
+	ID                    uuid.UUID
+	UserID                uuid.UUID
+	Provider              string
+	EmailAddress          string
+	DisplayName           string
+	Status                string
+	EncryptedAccessToken  []byte
+	EncryptedRefreshToken []byte
+	TokenExpiresAt        *time.Time
+	Scopes                []string
+	ExternalAccountID     *string
+}
+
+func (r *Repository) UpsertConnectedAccount(ctx context.Context, a AccountCredentials) (uuid.UUID, error) {
+	var id uuid.UUID
+	err := r.pool.QueryRow(ctx, `
+		INSERT INTO email_accounts (
+			id, user_id, provider, email_address, display_name, status,
+			encrypted_access_token, encrypted_refresh_token, token_expires_at, scopes, external_account_id, updated_at
+		) VALUES (
+			$1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11, now()
+		)
+		ON CONFLICT (user_id, provider, email_address) DO UPDATE SET
+			display_name=EXCLUDED.display_name,
+			status=EXCLUDED.status,
+			encrypted_access_token=EXCLUDED.encrypted_access_token,
+			encrypted_refresh_token=EXCLUDED.encrypted_refresh_token,
+			token_expires_at=EXCLUDED.token_expires_at,
+			scopes=EXCLUDED.scopes,
+			external_account_id=EXCLUDED.external_account_id,
+			updated_at=now(),
+			last_error=NULL
+		RETURNING id`,
+		uuid.New(), a.UserID, a.Provider, a.EmailAddress, a.DisplayName, a.Status,
+		a.EncryptedAccessToken, a.EncryptedRefreshToken, a.TokenExpiresAt, a.Scopes, a.ExternalAccountID,
+	).Scan(&id)
+	return id, err
+}
+
+func (r *Repository) GetAccountForUser(ctx context.Context, accountID, userID uuid.UUID) (*AccountCredentials, error) {
+	row := r.pool.QueryRow(ctx, `
+		SELECT id, user_id, provider, email_address, display_name, status,
+			encrypted_access_token, encrypted_refresh_token, token_expires_at, scopes, external_account_id
+		FROM email_accounts WHERE id=$1 AND user_id=$2`, accountID, userID)
+	var a AccountCredentials
+	if err := row.Scan(&a.ID, &a.UserID, &a.Provider, &a.EmailAddress, &a.DisplayName, &a.Status,
+		&a.EncryptedAccessToken, &a.EncryptedRefreshToken, &a.TokenExpiresAt, &a.Scopes, &a.ExternalAccountID); err != nil {
+		if errors.Is(err, pgx.ErrNoRows) {
+			return nil, ErrNotFound
+		}
+		return nil, err
+	}
+	return &a, nil
+}
+
+func (r *Repository) UpdateAccountTokens(ctx context.Context, accountID uuid.UUID, access, refresh []byte, exp *time.Time) error {
+	_, err := r.pool.Exec(ctx, `
+		UPDATE email_accounts
+		SET encrypted_access_token=$2, encrypted_refresh_token=COALESCE($3, encrypted_refresh_token),
+		    token_expires_at=$4, updated_at=now()
+		WHERE id=$1`, accountID, access, refresh, exp)
+	return err
+}
+
+func (r *Repository) DisconnectAccount(ctx context.Context, accountID, userID uuid.UUID) error {
+	tag, err := r.pool.Exec(ctx, `
+		UPDATE email_accounts
+		SET status='revoked', encrypted_access_token=NULL, encrypted_refresh_token=NULL, updated_at=now()
+		WHERE id=$1 AND user_id=$2`, accountID, userID)
+	if err != nil {
+		return err
+	}
+	if tag.RowsAffected() == 0 {
+		return ErrNotFound
+	}
+	return nil
+}
+
+func (r *Repository) RevokeSessionByHash(ctx context.Context, tokenHash string) error {
+	_, err := r.pool.Exec(ctx, `UPDATE sessions SET revoked_at=now() WHERE token_hash=$1 AND revoked_at IS NULL`, tokenHash)
+	return err
+}

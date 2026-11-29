@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import '../../features/welcome/welcome_screen.dart';
+import '../../features/auth/login_screen.dart';
 import '../../features/inbox/inbox_screen.dart';
 import '../../features/email_detail/email_detail_screen.dart';
 import '../../features/compose/compose_screen.dart';
@@ -12,6 +13,7 @@ import '../../shared/widgets/main_shell.dart';
 
 abstract final class AppRoutes {
   static const welcome = '/welcome';
+  static const login = '/login';
   static const inbox = '/inbox';
   static const email = '/email/:id';
   static const compose = '/compose';
@@ -32,6 +34,10 @@ GoRouter createRouter({bool seenWelcome = false}) {
       GoRoute(
         path: AppRoutes.welcome,
         builder: (context, state) => const WelcomeScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.login,
+        builder: (context, state) => const LoginScreen(),
       ),
       ShellRoute(
         navigatorKey: _shellKey,

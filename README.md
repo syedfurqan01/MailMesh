@@ -3,7 +3,8 @@
 Premium, privacy-focused, AI-powered unified email client for **Android** and **Web**, with a **Go + PostgreSQL** backend foundation.
 
 > **Phase 1** — Flutter UI + Liquid Glass demo (complete)  
-> **Phase 2** — Backend foundation: Go API, Postgres, migrations, secure config (this release)
+> **Phase 2** — Backend foundation: Go API, Postgres, migrations, secure config  
+> **Phase 3** — Google/Microsoft OAuth, Gmail + Outlook read, branding icon (this release)
 
 ## Features
 
@@ -75,6 +76,7 @@ GitHub Actions runs:
 
 - [docs/PHASE1.md](docs/PHASE1.md) — UI foundation  
 - [docs/PHASE2.md](docs/PHASE2.md) — backend architecture, API, security  
+- [docs/PHASE3.md](docs/PHASE3.md) — OAuth, providers, icon, setup  
 
 ## License
 
