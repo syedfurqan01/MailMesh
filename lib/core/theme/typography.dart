@@ -1,11 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'colors.dart';
 
-/// MailMesh typography scale using Inter for clean, premium readability.
+/// MailMesh typography scale using the platform UI font for reliability.
 abstract final class AppTypography {
   static TextTheme get textTheme {
-    final base = GoogleFonts.interTextTheme();
+    final base = Typography.material2021(platform: TargetPlatform.android).white;
     return base.copyWith(
       displayLarge: base.displayLarge?.copyWith(
         color: AppColors.textPrimary,
