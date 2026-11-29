@@ -1,0 +1,5 @@
+DROP TABLE IF EXISTS sessions;
+DROP TABLE IF EXISTS sync_state;
+DROP TABLE IF EXISTS email_accounts;
+DROP TABLE IF EXISTS user_preferences;
+DROP TABLE IF EXISTS users;

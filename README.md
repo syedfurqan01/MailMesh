@@ -1,71 +1,80 @@
 # MailMesh
 
-Premium, privacy-focused, AI-powered unified email client for **Android** and **Web**.
+Premium, privacy-focused, AI-powered unified email client for **Android** and **Web**, with a **Go + PostgreSQL** backend foundation.
 
-Built with Flutter · Riverpod · GoRouter · Material 3 Liquid Glass design.
+> **Phase 1** — Flutter UI + Liquid Glass demo (complete)  
+> **Phase 2** — Backend foundation: Go API, Postgres, migrations, secure config (this release)
 
-> **Phase 1 — Foundation** is complete. This release ships a polished demo UI with realistic sample data. No real email accounts, OAuth, sync, or cloud AI are implemented yet.
+## Features
 
-## Features (Phase 1)
-
-- Liquid Glass design system (dark graphite, translucent surfaces, silver accents)
-- Responsive navigation (bottom bar on mobile, navigation rail on desktop/web)
+### Client (Phase 1)
+- Liquid Glass design system (dark graphite, translucent surfaces)
+- Responsive navigation (mobile + desktop)
 - Screens: Welcome, Inbox, Email detail, Compose, AI Assistant, Search, Accounts, Settings
-- Demo inbox with star, archive, delete, mark-read, and local drafts
-- Explicit demo labels — nothing pretends to be connected or “smart” beyond UI
+- Offline demo inbox — works without a backend
 
-## Architecture
+### Backend (Phase 2)
+- Go REST API (`backend/`)
+- PostgreSQL schema + auto migrations
+- Health / ready / version endpoints
+- Authenticated `/me`, `/accounts`, `/preferences`
+- Docker Compose for local API + Postgres
+- No OAuth, no email sync, no AI inference yet
+
+## Repository layout
 
 ```
-lib/
-  main.dart / app.dart
-  core/
-    theme/          # colors, typography, AppTheme
-    router/         # GoRouter + shell routes
-  data/
-    models/         # Email, EmailAccount
-    demo/           # DemoData + Riverpod notifiers
-  features/         # one folder per screen
-  shared/widgets/   # GlassContainer, MainShell, AppScaffold
+lib/                 # Flutter app
+backend/             # Go API
+docs/PHASE1.md
+docs/PHASE2.md
+.github/workflows/   # Flutter + Go CI
 ```
 
-State is held in Riverpod providers backed by in-memory demo lists. The shape of `Email` / `EmailAccount` is ready for future Gmail, Outlook, Yahoo, and IMAP adapters without UI rewrites.
-
-## Getting started
-
-### Requirements
-
-- Flutter 3.24+ (stable)
-- Chrome (for web)
-- Android SDK (for APK)
-
-### Run
+## Flutter quick start
 
 ```bash
 flutter pub get
-flutter run -d chrome          # web
-flutter run                    # connected device / emulator
+flutter run -d chrome
+flutter build apk --debug
+flutter build web --release
 ```
 
-### Build
+Optional API connection (demo still works if omitted):
 
 ```bash
-flutter build web --release
-flutter build apk --debug
+flutter run --dart-define=MAILMESH_API_BASE=http://localhost:8080 \
+            --dart-define=MAILMESH_DEV_TOKEN=change-me-dev-only
+```
+
+## Backend quick start
+
+```bash
+cd backend
+cp .env.example .env
+docker compose up --build
+# API: http://localhost:8080/health
+```
+
+Without Docker, point `DATABASE_URL` at any Postgres 16+ instance and run:
+
+```bash
+cd backend
+go run ./cmd/server
 ```
 
 ## CI
 
-GitHub Actions (`.github/workflows/build.yml`) builds:
+GitHub Actions runs:
 
-- Flutter Web release
-- Android debug APK
-
-on push/PR to `main` / `master`.
+1. Go format, vet, test, build  
+2. Flutter analyze, test, web release  
+3. Android debug APK  
 
 ## Documentation
 
-- [docs/PHASE1.md](docs/PHASE1.md) — completed work and known limitations
+- [docs/PHASE1.md](docs/PHASE1.md) — UI foundation  
+- [docs/PHASE2.md](docs/PHASE2.md) — backend architecture, API, security  
 
 ## License
 
