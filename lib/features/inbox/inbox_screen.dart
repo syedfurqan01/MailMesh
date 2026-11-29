@@ -135,7 +135,7 @@ class _EmailTile extends StatelessWidget {
         children: [
           CircleAvatar(
             radius: 22,
-            backgroundColor: AppColors.primary.withOpacity(0.2),
+            backgroundColor: AppColors.primary.withValues(alpha: 0.2),
             child: Text(
               email.from.displayName.isNotEmpty
                   ? email.from.displayName[0].toUpperCase()

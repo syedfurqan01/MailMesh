@@ -48,7 +48,7 @@ class MainShell extends ConsumerWidget {
               selectedIndex: selected,
               onDestinationSelected: onSelect,
               extended: width >= 1100,
-              backgroundColor: AppColors.surface.withOpacity(0.5),
+              backgroundColor: AppColors.surface.withValues(alpha: 0.5),
               leading: Padding(
                 padding: const EdgeInsets.symmetric(vertical: 24),
                 child: Column(
@@ -60,7 +60,7 @@ class MainShell extends ConsumerWidget {
                         borderRadius: BorderRadius.circular(12),
                         gradient: LinearGradient(
                           colors: [
-                            AppColors.primary.withOpacity(0.9),
+                            AppColors.primary.withValues(alpha: 0.9),
                             AppColors.primarySoft,
                           ],
                         ),

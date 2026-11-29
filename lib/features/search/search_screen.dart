@@ -131,7 +131,7 @@ class _EmptySearch extends StatelessWidget {
       child: Column(
         children: [
           const SizedBox(height: 24),
-          Icon(Icons.manage_search, size: 48, color: AppColors.textTertiary.withOpacity(0.5)),
+          Icon(Icons.manage_search, size: 48, color: AppColors.textTertiary.withValues(alpha: 0.5)),
           const SizedBox(height: 16),
           Text(
             'Search works across the demo inbox only',

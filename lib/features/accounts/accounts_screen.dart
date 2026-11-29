@@ -119,7 +119,7 @@ class _AccountCard extends StatelessWidget {
             width: 44,
             height: 44,
             decoration: BoxDecoration(
-              color: account.brandColor.withOpacity(0.2),
+              color: account.brandColor.withValues(alpha: 0.2),
               borderRadius: BorderRadius.circular(12),
             ),
             child: Icon(account.providerIcon, color: account.brandColor, size: 22),

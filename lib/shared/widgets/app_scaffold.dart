@@ -35,7 +35,7 @@ class AppScaffold extends StatelessWidget {
             right: -80,
             child: _Orb(
               size: 280,
-              color: AppColors.primary.withOpacity(0.08),
+              color: AppColors.primary.withValues(alpha: 0.08),
             ),
           ),
           Positioned(
@@ -43,7 +43,7 @@ class AppScaffold extends StatelessWidget {
             left: -60,
             child: _Orb(
               size: 220,
-              color: AppColors.accent.withOpacity(0.05),
+              color: AppColors.accent.withValues(alpha: 0.05),
             ),
           ),
           body,
@@ -70,7 +70,7 @@ class _Orb extends StatelessWidget {
         decoration: BoxDecoration(
           shape: BoxShape.circle,
           gradient: RadialGradient(
-            colors: [color, color.withOpacity(0)],
+            colors: [color, color.withValues(alpha: 0)],
           ),
         ),
       ),

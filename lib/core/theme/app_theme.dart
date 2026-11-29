@@ -38,10 +38,10 @@ abstract final class AppTheme {
         ),
       ),
       navigationBarTheme: NavigationBarThemeData(
-        backgroundColor: AppColors.surface.withOpacity(0.85),
-        indicatorColor: AppColors.primary.withOpacity(0.2),
-        labelTextStyle: MaterialStateProperty.resolveWith((states) {
-          if (states.contains(MaterialState.selected)) {
+        backgroundColor: AppColors.surface.withValues(alpha: 0.85),
+        indicatorColor: AppColors.primary.withValues(alpha: 0.2),
+        labelTextStyle: WidgetStateProperty.resolveWith((states) {
+          if (states.contains(WidgetState.selected)) {
             return const TextStyle(
               color: AppColors.primary,
               fontSize: 12,
@@ -54,15 +54,15 @@ abstract final class AppTheme {
             fontWeight: FontWeight.w500,
           );
         }),
-        iconTheme: MaterialStateProperty.resolveWith((states) {
-          if (states.contains(MaterialState.selected)) {
+        iconTheme: WidgetStateProperty.resolveWith((states) {
+          if (states.contains(WidgetState.selected)) {
             return const IconThemeData(color: AppColors.primary, size: 24);
           }
           return const IconThemeData(color: AppColors.textTertiary, size: 24);
         }),
       ),
       navigationRailTheme: NavigationRailThemeData(
-        backgroundColor: AppColors.surface.withOpacity(0.6),
+        backgroundColor: AppColors.surface.withValues(alpha: 0.6),
         selectedIconTheme: const IconThemeData(color: AppColors.primary),
         unselectedIconTheme: const IconThemeData(color: AppColors.textTertiary),
         selectedLabelTextStyle: const TextStyle(
@@ -74,7 +74,7 @@ abstract final class AppTheme {
           color: AppColors.textTertiary,
           fontSize: 12,
         ),
-        indicatorColor: AppColors.primary.withOpacity(0.15),
+        indicatorColor: AppColors.primary.withValues(alpha: 0.15),
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
@@ -118,7 +118,7 @@ abstract final class AppTheme {
       ),
       chipTheme: ChipThemeData(
         backgroundColor: AppColors.glassMedium,
-        selectedColor: AppColors.primary.withOpacity(0.25),
+        selectedColor: AppColors.primary.withValues(alpha: 0.25),
         labelStyle: const TextStyle(color: AppColors.textPrimary, fontSize: 13),
         side: const BorderSide(color: AppColors.border),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
@@ -128,7 +128,7 @@ abstract final class AppTheme {
         thickness: 1,
         space: 1,
       ),
-      dialogTheme: DialogTheme(
+      dialogTheme: DialogThemeData(
         backgroundColor: AppColors.surfaceElevated,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
         titleTextStyle: const TextStyle(

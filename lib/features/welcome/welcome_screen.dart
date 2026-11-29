@@ -30,13 +30,13 @@ class WelcomeScreen extends StatelessWidget {
                         begin: Alignment.topLeft,
                         end: Alignment.bottomRight,
                         colors: [
-                          AppColors.primary.withOpacity(0.95),
+                          AppColors.primary.withValues(alpha: 0.95),
                           AppColors.primarySoft,
                         ],
                       ),
                       boxShadow: [
                         BoxShadow(
-                          color: AppColors.primary.withOpacity(0.35),
+                          color: AppColors.primary.withValues(alpha: 0.35),
                           blurRadius: 32,
                           offset: const Offset(0, 12),
                         ),
@@ -50,7 +50,10 @@ class WelcomeScreen extends StatelessWidget {
                   )
                       .animate()
                       .fadeIn(duration: 500.ms)
-                      .scale(begin: const Offset(0.8, 0.8), curve: Curves.easeOutBack),
+                      .scale(
+                        begin: const Offset(0.8, 0.8),
+                        curve: Curves.easeOutBack,
+                      ),
                   const SizedBox(height: 28),
                   Text(
                     'MailMesh',
@@ -70,13 +73,11 @@ class WelcomeScreen extends StatelessWidget {
                           color: AppColors.textSecondary,
                           height: 1.5,
                         ),
-                  )
-                      .animate()
-                      .fadeIn(delay: 250.ms, duration: 500.ms),
+                  ).animate().fadeIn(delay: 250.ms, duration: 500.ms),
                   const SizedBox(height: 32),
                   GlassCard(
                     padding: const EdgeInsets.all(20),
-                    child: Column(
+                    child: const Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         _FeatureRow(
@@ -84,13 +85,13 @@ class WelcomeScreen extends StatelessWidget {
                           title: 'Privacy by design',
                           subtitle: 'Demo mode — no accounts connected yet',
                         ),
-                        const SizedBox(height: 16),
+                        SizedBox(height: 16),
                         _FeatureRow(
                           icon: Icons.auto_awesome_outlined,
                           title: 'AI assistant',
                           subtitle: 'Summaries & drafts (demo UI only)',
                         ),
-                        const SizedBox(height: 16),
+                        SizedBox(height: 16),
                         _FeatureRow(
                           icon: Icons.devices_outlined,
                           title: 'Android & Web',
@@ -123,7 +124,6 @@ class WelcomeScreen extends StatelessWidget {
                 ],
               ),
             ),
-            ),
           ),
         ),
       ),
@@ -150,7 +150,7 @@ class _FeatureRow extends StatelessWidget {
           width: 40,
           height: 40,
           decoration: BoxDecoration(
-            color: AppColors.primary.withOpacity(0.15),
+            color: AppColors.primary.withValues(alpha: 0.15),
             borderRadius: BorderRadius.circular(12),
           ),
           child: Icon(icon, color: AppColors.primary, size: 20),

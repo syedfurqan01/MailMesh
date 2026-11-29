@@ -107,7 +107,7 @@ class EmailDetailScreen extends ConsumerWidget {
                         children: [
                           CircleAvatar(
                             radius: 24,
-                            backgroundColor: AppColors.primary.withOpacity(0.2),
+                            backgroundColor: AppColors.primary.withValues(alpha: 0.2),
                             child: Text(
                               e.from.displayName[0].toUpperCase(),
                               style: const TextStyle(

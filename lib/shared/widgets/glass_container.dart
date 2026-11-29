@@ -47,16 +47,16 @@ class GlassContainer extends StatelessWidget {
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(borderRadius),
               color: gradient == null
-                  ? Colors.white.withOpacity(opacity)
+                  ? Colors.white.withValues(alpha: opacity)
                   : null,
               gradient: gradient,
               border: Border.all(
-                color: Colors.white.withOpacity(borderOpacity),
+                color: Colors.white.withValues(alpha: borderOpacity),
                 width: 1,
               ),
               boxShadow: [
                 BoxShadow(
-                  color: Colors.black.withOpacity(0.25),
+                  color: Colors.black.withValues(alpha: 0.25),
                   blurRadius: 24,
                   offset: const Offset(0, 8),
                 ),
@@ -105,8 +105,8 @@ class GlassCard extends StatelessWidget {
       child: InkWell(
         onTap: onTap,
         borderRadius: BorderRadius.circular(borderRadius),
-        splashColor: AppColors.primary.withOpacity(0.12),
-        highlightColor: AppColors.primary.withOpacity(0.06),
+        splashColor: AppColors.primary.withValues(alpha: 0.12),
+        highlightColor: AppColors.primary.withValues(alpha: 0.06),
         child: content,
       ),
     );
